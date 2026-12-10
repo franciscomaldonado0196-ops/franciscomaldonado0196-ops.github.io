@@ -596,7 +596,9 @@ function voiceLead(pcs,prev,center){
 /* ---------- audio ---------- */
 let ac,master,tone,analyser,noiseBuf,fx={};
 function impulse(sec){const r=ac.sampleRate,len=r*sec|0,b=ac.createBuffer(2,len,r);for(let c=0;c<2;c++){const d=b.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);}return b;}
+let lastAct=Date.now();
 function initAudio(){
+  lastAct=Date.now();
   if(ac){if(ac.state==='suspended')ac.resume();return;}
   const AC=window.AudioContext||window.webkitAudioContext;try{ac=new AC({latencyHint:st.stable?'playback':(MOBILE?'balanced':'interactive')});}catch(e){ac=new AC();}
   master=ac.createGain();tone=ac.createBiquadFilter();tone.type='lowpass';
@@ -1223,6 +1225,9 @@ function drawCanv(ph){document.querySelectorAll('.tr canvas').forEach((cv2,k)=>{
     t.ev.forEach(e=>{const x=e.b/lenB()*w,y=h-((e.m-ms[0]+1)/span)*h;c.fillRect(x,y,Math.max(2,(e.l||.25)/lenB()*w),Math.max(2,h/span));});}
   if(ph>=0){c.fillStyle='#fff';c.fillRect(ph*w,0,2,h);}});}
 drawT();drawTracks();drawDrum();visLoop();
+/* apaga la salida de audio cuando no suena nada: evita el pitido/siseo de fondo y ahorra batería */
+setInterval(()=>{if(!ac||ac.state!=='running')return;if(T.on||VOX.length||held!=null||Date.now()-lastAct<6000)return;ac.suspend().catch(()=>{});},1500);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&ac&&!T.on){release();ac.suspend().catch(()=>{});}});
 window.addEventListener('resize',()=>drawCanv(-1));
 
 /* ---------- osciloscopio en el display ---------- */

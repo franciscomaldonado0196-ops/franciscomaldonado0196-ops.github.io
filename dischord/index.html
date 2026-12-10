@@ -5,10 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>DIS-Chord synth</title>
 <meta name="claude:search" content="DIS-Chord es un sintetizador de acordes para celular y tablet: botones Dim, Min, Maj, Sus, 6, m7, M7 y 9 con perillas de voicing y bajo a la izquierda, una octava de piano a la derecha, 6 motores de síntesis y 100 sonidos. Incluye MURD.Er, una caja de ritmos de 16 pads con samples propios, reverb y saturación por pad, y 5 pistas en loop con MIDI. Carcasa naranja con controles morados y verdes">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1f1f21">
-<link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#1f1f21"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Barlow+Condensed:ital,wght@0,700;0,800;1,800&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -680,11 +677,11 @@ function initAudio(){
   master.connect(tone);tone.connect(comp);
   tone.connect(cd);cd.connect(fx.cho).connect(comp);
   tone.connect(fx.dl);fx.dl.connect(fx.fb).connect(fx.dl);fx.dl.connect(fx.dm).connect(comp);
-  if(st.eco){const vin=ac.createGain();vin.gain.value=.6;tone.connect(vin);[.0475,.0594,.0658,.0699].forEach(L=>{const d=ac.createDelay(.2),lp=ac.createBiquadFilter(),fb=ac.createGain(),o=ac.createGain();d.delayTime.value=L;lp.type='lowpass';lp.frequency.value=3200;fb.gain.value=.8;o.gain.value=.3;vin.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(o);o.connect(fx.rv);});fx.rv.connect(comp);}
+  if(st.eco){const vin=ac.createGain();vin.gain.value=.6;tone.connect(vin);[.0475,.0594,.0658,.0699].forEach(L=>{const d=ac.createDelay(.2),lp=ac.createBiquadFilter(),fb=ac.createGain(),o=ac.createGain();d.delayTime.value=L;lp.type='lowpass';lp.frequency.value=3200;lp.Q.value=-3;fb.gain.value=.78;o.gain.value=.3;vin.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(o);o.connect(fx.rv);});fx.rv.connect(comp);}
   else{const conv=ac.createConvolver();conv.buffer=impulse(2.6);tone.connect(conv);conv.connect(fx.rv).connect(comp);}
   fx.comp=comp;fx.drum=ac.createGain();fx.drum.gain.value=.9;fx.dbus=ac.createWaveShaper();fx.dbus.oversample='2x';fx.dmk=ac.createGain();fx.drum.connect(fx.dbus);fx.dbus.connect(fx.dmk);fx.dmk.connect(comp);
   fx.dsend=ac.createGain();fx.dverb=ac.createGain();fx.dverb.gain.value=.9;fx.dverb.connect(comp);
-  if(st.eco){[.0371,.0437,.0533,.0617].forEach(L=>{const d=ac.createDelay(.2),lp=ac.createBiquadFilter(),fb=ac.createGain(),o=ac.createGain();d.delayTime.value=L;lp.type='lowpass';lp.frequency.value=4200;fb.gain.value=.74;o.gain.value=.35;fx.dsend.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(o);o.connect(fx.dverb);});}
+  if(st.eco){[.0371,.0437,.0533,.0617].forEach(L=>{const d=ac.createDelay(.2),lp=ac.createBiquadFilter(),fb=ac.createGain(),o=ac.createGain();d.delayTime.value=L;lp.type='lowpass';lp.frequency.value=4200;lp.Q.value=-3;fb.gain.value=.72;o.gain.value=.35;fx.dsend.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(o);o.connect(fx.dverb);});}
   else{const dc=ac.createConvolver();dc.buffer=impulse(1.5);fx.dsend.connect(dc);dc.connect(fx.dverb);}
   setBusDrv();comp.connect(analyser);analyser.connect(ac.destination);
   applyFx();setBright();buildWT();makeKit();loadWK();loadUserSamples();

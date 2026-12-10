@@ -429,7 +429,7 @@ body.ed .syn{display:flex}
     <label>Diatonic 7ths</label><div class="seg" id="oAuto"><button data-v="1">On</button><button data-v="0">Off</button></div>
     <label>Color</label><div class="seg" id="oSkin"><button data-v="0">Graphite</button><button data-v="1">Orange</button><button data-v="2">Beige</button><button data-v="3">Purple</button></div>
     <label class="chk"><input type="checkbox" id="pfEco"> Eco audio: lighter reverb and fewer voices, for slower phones</label>
-    <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button id="pfReset" class="btn">Reset audio</button><span style="opacity:.6;font-size:12px">Si escuchas un pitido o ruido pegado, toca aquí para reiniciar el audio. · build v19</span></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button id="pfReset" class="btn">Reset audio</button><span style="opacity:.6;font-size:12px">Si escuchas un pitido o ruido pegado, toca aquí para reiniciar el audio. · build v20</span></div>
     <label class="chk"><input type="checkbox" id="pfLegacy"> Classic audio engine: use only if the new engine gives you trouble</label>
     <label class="chk"><input type="checkbox" id="pfStable"> Stable audio: bigger buffer, fewer clicks, a little more latency</label>
     <div class="row"><button class="dk" id="bMidi" style="flex:1">MIDI · <span id="sMidi">off</span></button><button class="dk bfs" style="flex:1">FULL SCREEN</button></div>
@@ -854,6 +854,9 @@ const PF={notes:{o:['Poly','Mono','Fifth','Octave'],v:[0,1,2,3]},strumSp:{o:['Fa
 
 /* ---------- interpretación ---------- */
 let active=[],arpT=null,held=null,cur=null,prevV=null;
+function gridStart(step,ms,per,setPos){
+  if(T.on&&ac){const b=beatAt(ac.currentTime),n=Math.ceil(b*per-.02);if(setPos)setPos(n);const d=Math.max(0,(n/per-b)*spb()*1000);arpT=setTimeout(()=>{step();arpT=setInterval(step,ms);},d);}
+  else{step();arpT=setInterval(step,ms);}}
 function stopAll(){clearInterval(arpT);arpT=null;active.forEach(a=>a.v.stop());active=[];}
 function release(){stopAll();held=null;document.querySelectorAll('.wk.on,.bk.on,.ap.on').forEach(p=>p.classList.remove('on'));}
 const trim=()=>{if(active.length>48){const n=active.length;active=active.filter((a,k)=>a.b||k>n-40);}};
@@ -879,12 +882,12 @@ function press(r){
     else if(M===4){const base=[];for(let o=0;o<P.arpOct;o++)base.push(...notes.map(x=>x+12*o));
       const seq=P.arpDir===1?base.slice().reverse():P.arpDir===2?base.concat(base.slice(1,-1).reverse()):base,ms=60000/P.bpm/P.arpRate;let i=0;
       const step=()=>{const x=P.arpDir===3?base[Math.random()*base.length|0]:seq[i++%seq.length],v=nv(x);active.push({m:x,v});setTimeout(()=>v.stop(),ms*.85);trim();};
-      step();arpT=setInterval(step,ms);}
+      gridStart(step,ms,P.arpRate);}
     else if(M===5){const pat=PATS[P.pat].s,ms=60000/P.bpm/4,gate=Math.max(70,ms*.8);let i=0;
       const step=()=>{const c=pat[i++%16];if(c==='.')return;
         if(c!=='b')notes.forEach(x=>{const v=nv(x,0,null,c==='X'?1:.8);active.push({m:x,v});setTimeout(()=>v.stop(),gate*(c==='X'?1.7:1));});
         if(c!=='x'&&bass!=null){const v=nv(bass,0,BASS);active.push({m:bass,v});setTimeout(()=>v.stop(),gate*1.9);}trim();};
-      if(bass!=null){active.forEach(a=>a.v.stop());active=[];}step();arpT=setInterval(step,ms);}
+      if(bass!=null){active.forEach(a=>a.v.stop());active=[];}gridStart(step,ms,4,k=>{i=k%16;});}
   }
   const el=document.querySelector(`#pi [data-r="${r}"]`);if(el)el.classList.add('on');
   $('o2').textContent=info.name;$('o3').textContent=(modText()?'['+modText()+'] ':'')+info.roman+' · '+notes.map(nn).join(' ')+(bass!=null&&bass%12!==info.root?' / '+nn(bass):'');
@@ -1018,7 +1021,7 @@ $('pfStable').checked=st.stable;
 const reAudio=()=>{tStop();release();VOX.length=0;G.length=0;WK=null;if(ac){const old=ac;ac=null;analyser=null;buf=null;old.close().catch(()=>{});}initAudio();};
 $('pfStable').onchange=e=>{st.stable=e.target.checked;try{localStorage.setItem('acordia.stable',st.stable?'1':'0')}catch(_){}reAudio();toast(st.stable?'stable audio on':'stable audio off');};
 $('pfLegacy').checked=st.legacy;$('pfLegacy').onchange=e=>{st.legacy=e.target.checked;try{localStorage.setItem('dischord.legacy',st.legacy?'1':'0')}catch(_){}reAudio();toast(st.legacy?'classic engine on':'new engine on');};
-$('pfReset').onclick=()=>{reAudio();toast('audio reset · v19');};$('pfEco').checked=st.eco;$('pfEco').onchange=e=>{st.eco=e.target.checked;document.body.classList.toggle('eco',st.eco);try{localStorage.setItem('acordia.eco',st.eco?'1':'0')}catch(_){}reAudio();toast(st.eco?'eco audio on':'eco audio off');};
+$('pfReset').onclick=()=>{reAudio();toast('audio reset · v20');};$('pfEco').checked=st.eco;$('pfEco').onchange=e=>{st.eco=e.target.checked;document.body.classList.toggle('eco',st.eco);try{localStorage.setItem('acordia.eco',st.eco?'1':'0')}catch(_){}reAudio();toast(st.eco?'eco audio on':'eco audio off');};
 pdlg.addEventListener('click',e=>{if(e.target===pdlg)pdlg.classList.remove('open');});
 addEventListener('keydown',e=>{if(e.key==='Escape')pdlg.classList.remove('open');});
 

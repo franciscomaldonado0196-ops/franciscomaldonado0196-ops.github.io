@@ -307,7 +307,7 @@ body.ed .dev{display:none}
 <section class="box" id="trk" aria-label="Tracks">
   <div class="thead">
     <span class="lbl">Loop</span><div class="seg" id="tBars"><button data-v="1">1</button><button data-v="2">2</button><button data-v="4">4</button><button data-v="8">8</button></div><span class="lbl">bars</span>
-    <button class="dk2" id="tClick">CLICK</button><button class="dk2" id="tUndo">UNDO</button><button class="dk2" id="tSong">SONG</button><button class="dk2" id="tProj">PROJECT</button><button class="dk2 g" id="tExp">EXPORT</button><span class="pname" id="pnm"></span>
+    <button class="dk2" id="tClick">CLICK</button><button class="dk2" id="tQ">Q 1/16</button><button class="dk2" id="tUndo">UNDO</button><button class="dk2" id="tSong">SONG</button><button class="dk2" id="tProj">PROJECT</button><button class="dk2 g" id="tExp">EXPORT</button><span class="pname" id="pnm"></span>
   </div>
   <div class="rows" id="rows"></div>
 </section>
@@ -429,7 +429,7 @@ body.ed .syn{display:flex}
     <label>Diatonic 7ths</label><div class="seg" id="oAuto"><button data-v="1">On</button><button data-v="0">Off</button></div>
     <label>Color</label><div class="seg" id="oSkin"><button data-v="0">Graphite</button><button data-v="1">Orange</button><button data-v="2">Beige</button><button data-v="3">Purple</button></div>
     <label class="chk"><input type="checkbox" id="pfEco"> Eco audio: lighter reverb and fewer voices, for slower phones</label>
-    <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button id="pfReset" class="btn">Reset audio</button><span style="opacity:.6;font-size:12px">Si escuchas un pitido o ruido pegado, toca aquí para reiniciar el audio. · build v20</span></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button id="pfReset" class="btn">Reset audio</button><span style="opacity:.6;font-size:12px">Si escuchas un pitido o ruido pegado, toca aquí para reiniciar el audio. · build v21</span></div>
     <label class="chk"><input type="checkbox" id="pfLegacy"> Classic audio engine: use only if the new engine gives you trouble</label>
     <label class="chk"><input type="checkbox" id="pfStable"> Stable audio: bigger buffer, fewer clicks, a little more latency</label>
     <div class="row"><button class="dk" id="bMidi" style="flex:1">MIDI · <span id="sMidi">off</span></button><button class="dk bfs" style="flex:1">FULL SCREEN</button></div>
@@ -854,7 +854,8 @@ const PF={notes:{o:['Poly','Mono','Fifth','Octave'],v:[0,1,2,3]},strumSp:{o:['Fa
 
 /* ---------- interpretación ---------- */
 let active=[],arpT=null,held=null,cur=null,prevV=null;
-function gridStart(step,ms,per,setPos){
+let genNote=false;
+function gridStart(step0,ms,per,setPos){const step=()=>{genNote=true;try{step0()}finally{genNote=false}};
   if(T.on&&ac){const b=beatAt(ac.currentTime),n=Math.ceil(b*per-.02);if(setPos)setPos(n);const d=Math.max(0,(n/per-b)*spb()*1000);arpT=setTimeout(()=>{step();arpT=setInterval(step,ms);},d);}
   else{step();arpT=setInterval(step,ms);}}
 function stopAll(){clearInterval(arpT);arpT=null;active.forEach(a=>a.v.stop());active=[];}
@@ -1021,7 +1022,7 @@ $('pfStable').checked=st.stable;
 const reAudio=()=>{tStop();release();VOX.length=0;G.length=0;WK=null;if(ac){const old=ac;ac=null;analyser=null;buf=null;old.close().catch(()=>{});}initAudio();};
 $('pfStable').onchange=e=>{st.stable=e.target.checked;try{localStorage.setItem('acordia.stable',st.stable?'1':'0')}catch(_){}reAudio();toast(st.stable?'stable audio on':'stable audio off');};
 $('pfLegacy').checked=st.legacy;$('pfLegacy').onchange=e=>{st.legacy=e.target.checked;try{localStorage.setItem('dischord.legacy',st.legacy?'1':'0')}catch(_){}reAudio();toast(st.legacy?'classic engine on':'new engine on');};
-$('pfReset').onclick=()=>{reAudio();toast('audio reset · v20');};$('pfEco').checked=st.eco;$('pfEco').onchange=e=>{st.eco=e.target.checked;document.body.classList.toggle('eco',st.eco);try{localStorage.setItem('acordia.eco',st.eco?'1':'0')}catch(_){}reAudio();toast(st.eco?'eco audio on':'eco audio off');};
+$('pfReset').onclick=()=>{reAudio();toast('audio reset · v21');};$('pfEco').checked=st.eco;$('pfEco').onchange=e=>{st.eco=e.target.checked;document.body.classList.toggle('eco',st.eco);try{localStorage.setItem('acordia.eco',st.eco?'1':'0')}catch(_){}reAudio();toast(st.eco?'eco audio on':'eco audio off');};
 pdlg.addEventListener('click',e=>{if(e.target===pdlg)pdlg.classList.remove('open');});
 addEventListener('keydown',e=>{if(e.key==='Escape')pdlg.classList.remove('open');});
 
@@ -1215,9 +1216,10 @@ function recStop(){const now=ac.currentTime;T.open.forEach(e=>{e.l=clamp(beatAt(
 function recNote(m,t,p,vel){
   if(!recOn())return null;const k=tgt('synth');if(k<0)return null;const tr=song.tracks[k];
   if(!tr.ev.length){tr.patch={...patch};tr.pn=allP()[st.snd].n;}
-  const a=beatAt(Math.max(t||0,ac.currentTime)),e={b:((a%lenB())+lenB())%lenB(),m,v:vel||1,l:null,a};if(p===BASS)e.bs=1;tr.ev.push(e);T.open.add(e);return e;
+  const t0=Math.max(t||0,ac.currentTime),lat=genNote?0:Math.min(.25,(ac.outputLatency||0)+(ac.baseLatency||0)),a=beatAt(t0-lat),q=song.q==null?4:song.q;let bb=q?Math.round(a*q)/q:a;
+  const e={b:((bb%lenB())+lenB())%lenB(),m,v:vel||1,l:null,a};if(p===BASS)e.bs=1;tr.ev.push(e);T.open.add(e);return e;
 }
-function recNoteOff(e){if(!e||!T.open.has(e))return;e.l=clamp(beatAt(ac.currentTime)-e.a,.05,lenB());delete e.a;T.open.delete(e);}
+function recNoteOff(e){if(!e||!T.open.has(e))return;e.l=clamp(beatAt(ac.currentTime-(genNote?0:Math.min(.25,(ac.outputLatency||0)+(ac.baseLatency||0))))-e.a,.05,lenB());delete e.a;T.open.delete(e);}
 function recHit(p,vel){if(!recOn())return;const k=tgt('drums');if(k<0)return;const L=(song.tracks[k].len||1)*16,s=((Math.round(beatAt(ac.currentTime)*4)%L)+L)%L;song.tracks[k].steps[p][s]=vel;saveSong();if(document.body.classList.contains('v-drums'))drawDrum();}
 const retime=ob=>{if(T.on&&ac){const n=ac.currentTime,b=(n-T.t0)/(60/ob);T.t0=n-b*spb();}};
 
@@ -1334,7 +1336,7 @@ document.querySelectorAll('.tr').forEach(row=>{const k=+row.dataset.k,tr=()=>son
     clearTimeout(warn);warn=null;x.classList.remove('warn');x.textContent='✕';T.snap=JSON.stringify(song.tracks);const t=tr();t.ev=[];t.steps=mkSteps();t.patch=null;t.pn='';saveSong();drawTracks();toast('track '+(k+1)+' cleared');};
   row.querySelector('input').oninput=e=>{tr().vol=+e.target.value;if(G[k])G[k].gain.value=tr().vol;saveSong();};
 });
-function drawTracks(){
+function drawTracks(){$('tQ').textContent={0:'Q OFF',4:'Q 1/16',2:'Q 1/8'}[song.q==null?4:song.q];
   $('pnm').textContent=curProj?curProj:'unsaved project';$('tSong').classList.toggle('on',!!song.songOn);
   document.querySelectorAll('#tBars button').forEach(b=>b.classList.toggle('on',+b.dataset.v===song.bars));
   $('tClick').classList.toggle('on',song.click);
@@ -1346,6 +1348,11 @@ function drawTracks(){
 }
 document.querySelectorAll('#tBars button').forEach(b=>b.onclick=()=>{song.bars=+b.dataset.v;saveSong();drawTracks();});
 $('tClick').onclick=()=>{song.click=!song.click;saveSong();drawTracks();};
+const QL={0:'Q OFF',4:'Q 1/16',2:'Q 1/8'},qLbl=()=>{$('tQ').textContent=QL[song.q==null?4:song.q];};
+(()=>{const b=$('tQ');let lt=null,long=false;
+b.addEventListener('pointerdown',()=>{long=false;lt=setTimeout(()=>{long=true;const k=song.arm,t=song.tracks[k],q=song.q||4;if(!t||t.type!=='synth'||!t.ev.length){toast('arma una pista de sinte con notas');return;}T.snap=JSON.stringify(song.tracks);const L=lenB();t.ev.forEach(e=>{e.b=((Math.round(e.b*q)/q)%L+L)%L;});saveSong();drawTracks();toast('pista '+(k+1)+' cuantizada a '+(q===4?'1/16':'1/8')+' · UNDO para volver');},550);});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>{clearTimeout(lt);lt=null;}));
+b.onclick=()=>{if(long)return;const o=[4,2,0],c=song.q==null?4:song.q;song.q=o[(o.indexOf(c)+1)%3];saveSong();qLbl();toast(song.q?'las notas nuevas caen en la grilla '+(song.q===4?'1/16':'1/8')+' · mantén Q para cuantizar la pista armada':'sin cuantizar: se graba tal cual tocas');};})();
 $('tUndo').onclick=()=>{if(!T.snap){toast('nothing to undo');return;}const cur=JSON.stringify(song.tracks);song.tracks=JSON.parse(T.snap);T.snap=cur;saveSong();drawTracks();drawDrum();toast('undone');};
 $('tExp').onclick=async()=>{
   initAudio();if(!window.MediaRecorder){toast('this browser cannot export audio');return;}
@@ -1495,6 +1502,7 @@ drums:['MURD.Er · caja de ritmos',[
  ['Sonido',['<b>LOAD</b>: carga uno o varios samples (Archivos o Drive). Se ponen en orden desde el pad elegido.','<b>KIT</b>: devuelve el sonido de fábrica al pad.','<b>Vol, Tune, Reverb, Drive</b>: ajustan solo el pad elegido.','<b>Bus Drv</b>: satura toda la batería junta. <b>Swing</b>: atrasa los contratiempos para un ritmo más suelto.']]]],
 tracks:['TRACKS · pistas, canción y proyectos',[
  ['Grabar',['El <b>punto rojo</b> elige la pista donde se graba.','<b>●</b> empieza a grabar después de 1 compás de cuenta; <b>▶</b> reproduce o para.','Lo que tocas en DIS-Chord va a una pista de sinte; lo que tocas en los pads, a una de batería. Cada vuelta del loop se suma encima.','<b>UNDO</b> deshace la última toma. <b>CLICK</b> prende o apaga el metrónomo al grabar.']],
+ ['Cuantizar',['<b>Q 1/16</b> o <b>Q 1/8</b>: al grabar, cada nota cae en la grilla más cercana. <b>Q OFF</b> graba tal cual tocas.','La app también descuenta el retardo del audio del teléfono, para que lo que tocas "a tiempo" quede a tiempo.','<b>Mantén apretado Q</b> para cuantizar las notas que ya están en la pista armada (punto rojo). <b>UNDO</b> lo deshace.','La batería siempre se graba en la grilla de 1/16.']],
  ['Cada pista',['<b>M</b> la silencia, <b>S</b> la deja sola, la barra es su volumen.','<b>✕</b> la borra (hay que tocarlo dos veces).','Toca el <b>nombre</b> de una pista de sinte para darle el sonido que tienes elegido.','Una pista vacía puede cambiar entre DRUMS y SYNTH tocando su etiqueta.']],
  ['Canción y proyectos',['<b>Loop</b>: cuántos compases dura el loop.','<b>SONG</b>: arma secciones (verso, coro…) que encienden distintas pistas y se repiten las veces que digas.','<b>PROJECT</b>: guarda y abre canciones con nombre.','<b>EXPORT</b>: graba una vuelta de la mezcla y la guarda como audio.']]]],
 edit:['Editor de sonido',[

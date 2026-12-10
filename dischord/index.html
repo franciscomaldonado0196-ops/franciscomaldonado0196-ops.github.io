@@ -6,7 +6,7 @@
 <title>DIS-Chord synth</title>
 <meta name="claude:search" content="DIS-Chord es un sintetizador de acordes para celular y tablet: botones Dim, Min, Maj, Sus, 6, m7, M7 y 9 con perillas de voicing y bajo a la izquierda, una octava de piano a la derecha, 6 motores de síntesis y 100 sonidos. Incluye MURD.Er, una caja de ritmos de 16 pads con samples propios, reverb y saturación por pad, y 5 pistas en loop con MIDI. Carcasa naranja con controles morados y verdes">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#e65f08">
+<meta name="theme-color" content="#1f1f21">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -25,6 +25,38 @@ body{--b1:#ff9426;--b2:#e65f08;--cap1:#9466ef;--cap2:#4e28a3;--capd:#26105c;--g1
 body.sk-beige{--b1:#e9e2d3;--b2:#d0c7b4;--cap1:#f4efe5;--cap2:#d9d0bf;--capd:#a99e89;--g1:#f4efe5;--g2:#cfc5b2;--gd:#a99e89;--lab:#4f473b;--lab2:#7d7362;--well:#c4baa6;--wl:#4f473b;--wl2:#7d7362;
   --wk1:#fbf8f2;--wk2:#e4dccd;--wkd:#b0a590;--bk1:#3a3632;--bk2:#1f1d1b;--oc:#ff9a3c;--oc2:#d8823a;--glow:#f2b33d;--dot:#ffcf4d;
   --e1:#2d2b28;--e2:#1f1e1c;--ch1:#5a331b;--ch2:#8a5530;--sec:#1a1917;--secb:#3a3733;--el:#e8dcc4;--el2:#a99d88;--arc:#ff9a3c;--trk:#3a3733;--kc:#d8cfbd;--kp:#2a251c;--hot1:#ffad5a;--hot2:#e9801f;--hotk:#2a1606}
+
+body.sk-grafito{--bg:#121214;--ink:#e7e5df;--mut:#8d8b85;--b1:#1f1f21;--b2:#1b1b1d;--cap1:#3b3b3e;--cap2:#343437;--capd:#121214;--g1:#3b3b3e;--g2:#343437;--gd:#121214;--lab:#dcdad3;--lab2:#8d8b85;--well:#141416;--wl:#dcdad3;--wl2:#86847e;
+  --wk1:#efeee9;--wk2:#e6e5df;--wkd:#8f8d86;--bk1:#18181a;--bk2:#0f0f11;--oc:#ffb347;--oc2:#c98a3a;--glow:#ff8a1f;--dot:#ff8a1f;
+  --e1:#1f1f21;--e2:#1b1b1d;--ch1:#2a2a2d;--ch2:#2a2a2d;--sec:#161618;--secb:#2c2c2f;--el:#e7e5df;--el2:#8d8b85;--arc:#ff8a1f;--trk:#2c2c2f;--kc:#3b3b3e;--kp:#ff8a1f;--hot1:#ff8a1f;--hot2:#f07a10;--hotk:#1a0d00;background:#121214;color:#e7e5df}
+body.sk-grafito .intro{display:none}
+body.sk-grafito .dev,body.sk-grafito .box,body.sk-grafito .syn{box-shadow:0 0 0 1px #2c2c2f,0 20px 40px #0008}
+body.sk-grafito .mk .hz{background:repeating-linear-gradient(90deg,#ff8a1f 0 2px,transparent 2px 8px);opacity:.55;height:6px}
+body.sk-grafito .vt button.on{background:#ff8a1f;color:#1a0d00;box-shadow:none}
+body.sk-grafito .rb i,body.sk-grafito .rb.g i{background:#38383b;box-shadow:inset 0 1px 0 #ffffff14,0 3px 0 #0e0e10}
+body.sk-grafito .rb.on i{background:#38383b;box-shadow:inset 0 0 0 3px #ff8a1f,0 3px 0 #0e0e10,0 0 12px #ff8a1f66}
+body.sk-grafito .oled{box-shadow:inset 0 0 0 2px #2c2c2f}
+body.sk-grafito .qz,body.sk-grafito .rib{box-shadow:inset 0 0 0 1px #2a2a2d}
+body.sk-grafito .qb,body.sk-grafito .qb.x{background:#2e2e31;box-shadow:inset 0 1px 0 #ffffff12,0 3px 0 #0b0b0d}
+body.sk-grafito .qb.x{background:#29292c}
+body.sk-grafito .qb.hd{outline:2px solid #ff8a1f;filter:none;background:#3a3a3d}
+body.sk-grafito .dial,body.sk-grafito .dial.p{background:radial-gradient(circle at 40% 30%,#4a4a4e,#2c2c2f 75%);box-shadow:0 3px 0 #0b0b0d,0 0 0 1px #3a3a3d}
+body.sk-grafito .dial::after,body.sk-grafito .dial.p::after{background:#ff8a1f}
+body.sk-grafito .thumb{background:#3a3a3d;box-shadow:inset 0 0 0 2px #ff8a1f,0 2px 0 #0b0b0d}
+body.sk-grafito .wk{box-shadow:0 3px 0 var(--wkd)}body.sk-grafito .bk{box-shadow:0 3px 0 #000}
+body.sk-grafito .wk.on{background:#ff8a1f;color:#1a0d00}body.sk-grafito .wk.on::before,body.sk-grafito .bk.on::before{background:#ff8a1f;box-shadow:none}
+body.sk-grafito .bk.on{background:#ff8a1f;color:#1a0d00}
+body.sk-grafito .dp{background:#2a2a2d!important;box-shadow:inset 0 -3px 0 #45454a,0 3px 0 #0b0b0d;color:#e7e5df}body.sk-grafito .dp[data-p="0"],body.sk-grafito .dp[data-p="1"],body.sk-grafito .dp[data-p="2"],body.sk-grafito .dp[data-p="3"]{box-shadow:inset 0 -3px 0 #ff8a1f,0 3px 0 #0b0b0d}
+body.sk-grafito .dp.sel{outline:2px solid #ff8a1f}body.sk-grafito .dp.hit{filter:none;background:#3e3e42!important}
+body.sk-grafito .stp.on{background:#ff8a1f;box-shadow:none;color:#1a0d00}
+body.sk-grafito .stp.bt{box-shadow:inset 0 0 0 1px #3a3a3d}
+body.sk-grafito .dk2,body.sk-grafito .dk2.g{background:#38383b;color:#e7e5df;box-shadow:inset 0 1px 0 #ffffff14,0 3px 0 #0b0b0d}
+body.sk-grafito .dk2.g{background:#ff8a1f;color:#1a0d00}
+body.sk-grafito .ty{background:#ff8a1f;color:#1a0d00}body.sk-grafito .ty.sy{background:#46464a;color:#eee}
+body.sk-grafito .tb2.so.on{background:#ff8a1f;color:#1a0d00}
+body.sk-grafito .ap{box-shadow:0 3px 0 var(--wkd)}
+body.sk-grafito .lcd2{box-shadow:inset 0 0 0 2px #2c2c2f}
+body.sk-grafito #tPlay.on{background:#ff8a1f}body.sk-grafito #tPlay.on svg{fill:#1a0d00}
 body.sk-morado{--b1:#8d52d9;--b2:#5a249f;--cap1:#6f36b4;--cap2:#4a1c82;--capd:#2e0f57;--g1:#6f36b4;--g2:#4a1c82;--gd:#2e0f57;--lab:#f3eaff;--lab2:#d3bdf3;--well:#4a1d85;--wl:#f3eaff;--wl2:#c9adf0;
   --wk1:#9a63de;--wk2:#7440b6;--wkd:#3f1872;--bk1:#4a1a80;--bk2:#2a0b4d;--oc:#ff9a3c;--oc2:#d8823a;--glow:#ffb347;--dot:#ffcf4d;
   --e1:#3b1a6e;--e2:#22093f;--ch1:#22093f;--ch2:#5a249f;--sec:#250c45;--secb:#5a2fa0;--el:#f0e6ff;--el2:#bba3e0;--arc:#ff9a3c;--trk:#4a2580;--kc:#8d5ad6;--kp:#fff;--hot1:#ffad5a;--hot2:#e9801f;--hotk:#2a1606}
@@ -38,7 +70,7 @@ body.fs .intro,body.fs .help,body.ed .intro,body.ed .help{display:none}body.ed .
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="sk-grafito">
 <div class="wrap">
 <style>
 h1{font:800 clamp(30px,5vw,44px)/1.05 'Barlow Condensed',Archivo,sans-serif;margin:0 0 4px}
@@ -382,7 +414,7 @@ body.ed .syn{display:flex}
     <h2 id="oTitle">Options</h2>
     <label>Scale</label><div class="seg" id="oScale"></div>
     <label>Diatonic 7ths</label><div class="seg" id="oAuto"><button data-v="1">On</button><button data-v="0">Off</button></div>
-    <label>Color</label><div class="seg" id="oSkin"><button data-v="0">Orange</button><button data-v="1">Beige</button><button data-v="2">Purple</button></div>
+    <label>Color</label><div class="seg" id="oSkin"><button data-v="0">Graphite</button><button data-v="1">Orange</button><button data-v="2">Beige</button><button data-v="3">Purple</button></div>
     <label class="chk"><input type="checkbox" id="pfEco"> Eco audio: lighter reverb and fewer voices, for slower phones</label>
     <label class="chk"><input type="checkbox" id="pfStable"> Stable audio: bigger buffer, fewer clicks, a little more latency</label>
     <div class="row"><button class="dk" id="bMidi" style="flex:1">MIDI · <span id="sMidi">off</span></button><button class="dk bfs" style="flex:1">FULL SCREEN</button></div>
@@ -780,9 +812,9 @@ $('oClose').onclick=()=>odlg.classList.remove('open');
 odlg.addEventListener('click',e=>{if(e.target===odlg)odlg.classList.remove('open');});
 addEventListener('keydown',e=>{if(e.key==='Escape')odlg.classList.remove('open');});
 $('bHold').onclick=e=>{st.hold=!st.hold;toggleRB(e.currentTarget,st.hold);e.currentTarget.querySelector('small').textContent=st.hold?'on':'off';if(!st.hold)release();};
-const SKINS=['','sk-beige','sk-morado'];let skin=0;
-const setSkin=i=>{skin=(i+SKINS.length)%SKINS.length;document.body.classList.remove('sk-beige','sk-morado');if(SKINS[skin])document.body.classList.add(SKINS[skin]);try{localStorage.setItem('acordia.skin2',skin)}catch(e){}};
-try{setSkin(+(localStorage.getItem('acordia.skin2')||0));}catch(e){}
+const SKINS=['sk-grafito','','sk-beige','sk-morado'];let skin=0;
+const setSkin=i=>{skin=(i+SKINS.length)%SKINS.length;document.body.classList.remove('sk-beige','sk-morado','sk-grafito');if(SKINS[skin])document.body.classList.add(SKINS[skin]);try{localStorage.setItem('dischord.skin',skin)}catch(e){}};
+try{setSkin(+(localStorage.getItem('dischord.skin')||0));}catch(e){setSkin(0);}
 
 /* modificadores: mantener = momentáneo, toque corto = fijar */
 const modText=()=>{const t=effTri(),e=effExt();return [t,...['6','m7','M7','9'].filter(x=>e.has(x))].filter(Boolean).join(' + ');};

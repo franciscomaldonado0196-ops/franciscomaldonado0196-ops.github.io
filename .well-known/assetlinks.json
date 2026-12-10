@@ -1,8 +1,26 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "io.github.franciscomaldonado0196_ops.twa",
-        "sha256_cert_fingerprints": ["17:78:C8:D4:EE:A5:5B:92:6E:5D:BA:4D:CB:1E:83:59:C6:2A:D6:7C:FE:A1:4D:55:D4:69:3B:CF:F3:6C:0F:0F"]
-      }
-    }]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.franciscomaldonado0196_ops.twa",
+      "sha256_cert_fingerprints": [
+        "17:78:C8:D4:EE:A5:5B:92:6E:5D:BA:4D:CB:1E:83:59:C6:2A:D6:7C:FE:A1:4D:55:D4:69:3B:CF:F3:6C:0F:0F"
+      ]
+    }
+  },
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.franciscomaldonado0196_ops.dischord",
+      "sha256_cert_fingerprints": [
+        "E8:07:16:3E:1C:9A:67:01:D8:5E:33:DC:26:E0:69:80:18:3E:3D:0A:3B:95:F8:DB:4E:66:F6:35:45:08:1C:D5"
+      ]
+    }
+  }
+]

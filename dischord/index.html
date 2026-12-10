@@ -149,6 +149,7 @@ body.ed .dev{display:none}
   box-shadow:inset 0 2px 0 #fff5,0 4px 0 var(--capd),0 6px 8px #0005;touch-action:none;position:relative;transition:transform .05s,box-shadow .05s}
 .qb.x{background:radial-gradient(circle at 50% 62%,var(--g2) 30%,var(--g1) 74%);box-shadow:inset 0 2px 0 #fff7,0 4px 0 var(--gd),0 6px 8px #0005}
 .qb.dn{transform:translateY(3px);box-shadow:inset 0 2px 0 #fff5,0 1px 0 var(--capd)}
+.qb.hd{outline:3px solid var(--glow);outline-offset:2px;filter:brightness(1.25)}
 .qb.lat::after{content:"";position:absolute;left:50%;top:7px;width:9px;height:9px;margin-left:-4.5px;border-radius:50%;background:var(--dot);box-shadow:0 0 10px var(--dot),0 0 0 2px #0004}
 @media(min-width:760px){.qb{width:64px}}
 .vk{grid-area:vk;display:flex;flex-direction:column;align-items:center;gap:10px;justify-content:center}
@@ -225,7 +226,7 @@ body.ed .dev{display:none}
   <div class="dhead">
     <div class="lcd2"><b id="dName">Kick</b><span id="dInfo">pad 1 · factory</span></div>
     <button class="dk2 g" id="dLoad">LOAD</button><button class="dk2" id="dReset">KIT</button>
-    <input type="file" id="dFile" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac,.aif,.aiff" hidden>
+    <input type="file" id="dFile" accept="audio/*,.wav,.mp3,.ogg,.m4a,.flac,.aif,.aiff" multiple hidden>
   </div>
   <div class="dmain">
     <div class="dpads" id="dpads"></div>
@@ -400,7 +401,7 @@ body.ed .syn{display:flex}
     <label>MIDI in · keyboard</label><div class="stat" id="miStat" style="font-size:18px">Not connected</div>
     <div class="seg" id="miKb" style="margin-top:6px"><button data-v="chord">Chord mode</button><button data-v="notes">Notes mode</button></div>
     <p style="margin:6px 0 0;font-size:14px">Chord mode: the lowest octave (below C4) holds Dim, Min, Maj, Sus, 6, m7, M7 on the white keys and 9 on Bb; the keys above play roots. Pads on channel 10 play the drums, sustain is Hold and the mod strip opens the filter.</p>
-    <p id="miKnobs" style="margin:6px 0 0;font-size:14px"></p><div class="row" style="margin-top:6px"><button class="dk" id="miReset">RESET KNOBS</button></div>
+    <p id="miKnobs" style="margin:6px 0 0;font-size:14px"></p><div class="stat" id="miMon" style="font-size:17px;margin-top:6px">Last: nothing received yet</div><div class="row" style="margin-top:6px"><button class="dk" id="miReset">RESET KNOBS</button></div>
     <div class="row"><button class="dk hot" id="mGo">CONNECT</button><button class="dk" id="mDl" hidden>DOWNLOAD APP</button><button class="dk" id="mClose">CLOSE</button></div>
     <p id="mHint" style="margin-top:12px" hidden>The Claude viewer blocks MIDI. Download the app as .html and open it in Chrome on a computer, or on Android with an OTG cable: MIDI works there.</p>
   </div>
@@ -722,7 +723,7 @@ function press(r){
       if(bass!=null){active.forEach(a=>a.v.stop());active=[];}step();arpT=setInterval(step,ms);}
   }
   const el=document.querySelector(`#pi [data-r="${r}"]`);if(el)el.classList.add('on');
-  $('o2').textContent=info.name;$('o3').textContent=info.roman+' · '+notes.map(nn).join(' ')+(bass!=null&&bass%12!==info.root?' / '+nn(bass):'');
+  $('o2').textContent=info.name;$('o3').textContent=(modText()?'['+modText()+'] ':'')+info.roman+' · '+notes.map(nn).join(' ')+(bass!=null&&bass%12!==info.root?' / '+nn(bass):'');
 }
 const up=r=>{if(!st.hold&&held===r)release();};
 function bindKey(el,getR){
@@ -749,18 +750,18 @@ function refresh(){
   $('sMode').textContent=MODES[st.mode];
   $('bKey').classList.toggle('on',st.keySel);$('pi').classList.toggle('sel',st.keySel);
   $('rib').classList.toggle('harp',st.mode===3);$('ribT').textContent=st.mode===3?'harp: slide here':'slide to strum';
-  $('o1').textContent=st.keySel?'PICK THE KEY ON THE KEYBOARD':(nn(st.key)+' '+sc.n+' · '+MODES[st.mode]).toUpperCase();
+  $('o1').textContent=st.keySel?'PICK THE KEY ON THE KEYBOARD':(allP()[st.snd].n+(dirty?'*':'')+' · '+nn(st.key)+' '+sc.n+' · '+MODES[st.mode]).toUpperCase();
   document.querySelectorAll('#pi [data-r]').forEach(el=>{const r=+el.dataset.r,i=chordFor(r),bk=el.classList.contains('bk');
     el.classList.toggle('out',i.deg<0);
     el.querySelector('b').textContent=st.keySel?nn(r):(bk?(i.deg>=0?i.roman:''):i.name);
     el.querySelector('em').textContent=st.keySel?'':(bk?nn(r):(i.deg>=0?i.roman:nn(r)));});
   document.querySelectorAll('.ap').forEach(el=>el.querySelector('span').textContent=chordFor(audR(+el.dataset.d)).name);
-  document.querySelectorAll('.qb').forEach(b=>{const q=b.dataset.q;b.classList.toggle('lat',TRI[q]?Q.triL===q:Q.extL.has(q));});
+  document.querySelectorAll('.qb').forEach(b=>{const q=b.dataset.q;b.classList.toggle('lat',TRI[q]?Q.triL===q:Q.extL.has(q));b.classList.toggle('hd',TRI[q]?Q.triH.includes(q):Q.extH.has(q));});
   $('vV').textContent=(st.voic>0?'+':'')+st.voic;$('vB').textContent=BOPT[st.bassV];
 }
 const toggleRB=(b,on)=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);};
 $('bKey').onclick=()=>{st.keySel=!st.keySel;refresh();};
-$('bSnd').onclick=()=>loadPreset((st.snd+1)%allP().length);
+$('bSnd').onclick=()=>{loadPreset((st.snd+1)%allP().length);const P=allP()[st.snd];$('o2').textContent=P.n;$('o3').textContent=(P.c||'MINE')+' · '+ENGD[P.p.eng||'analog'].split(' · ')[0];};
 $('bBass').onclick=e=>{st.bassOn=!st.bassOn;toggleRB(e.currentTarget,st.bassOn);$('sBass').textContent=st.bassOn?'on':'off';refresh();if(held!=null)press(held);};
 /* opciones */
 const odlg=$('odlg');
@@ -784,7 +785,8 @@ const setSkin=i=>{skin=(i+SKINS.length)%SKINS.length;document.body.classList.rem
 try{setSkin(+(localStorage.getItem('acordia.skin2')||0));}catch(e){}
 
 /* modificadores: mantener = momentáneo, toque corto = fijar */
-function qChange(){refresh();if(held!=null)press(held);}
+const modText=()=>{const t=effTri(),e=effExt();return [t,...['6','m7','M7','9'].filter(x=>e.has(x))].filter(Boolean).join(' + ');};
+function qChange(){refresh();if(held!=null){press(held);return;}const t=modText();$('o2').textContent=t||'—';$('o3').textContent=t?'now play a key':'diatonic chords';}
 document.querySelectorAll('.qb').forEach(b=>{const q=b.dataset.q,isT=!!TRI[q];let t0=0;
   b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}t0=performance.now();b.classList.add('dn');
     if(isT)Q.triH.push(q);else Q.extH.add(q);qChange();});
@@ -1130,10 +1132,11 @@ const dkD=dial2($('dkD'),21,()=>Math.round((song.kit[selPad].drv||0)*20),v=>{son
 const dkB=dial2($('dkB'),21,()=>Math.round((song.busDrv||0)*20),v=>{song.busDrv=v/20;setBusDrv();});
 $('dClr').onclick=()=>{const k=tgt('drums');if(k<0)return;song.tracks[k].steps[selPad].fill(0);saveSong();drawDrum();toast('pad '+(selPad+1)+' cleared');};
 $('dLoad').onclick=()=>$('dFile').click();
-$('dFile').onchange=async e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;initAudio();
-  try{const raw=await f.arrayBuffer(),keep=raw.slice(0),buf=await ac.decodeAudioData(raw),name=f.name.replace(/\.[^.]+$/,'').slice(0,14);
-    KIT[selPad]={name,buf,user:true};idbPut(selPad,{name,data:keep});drawDrum();padHit(selPad,.9);toast('loaded on pad '+(selPad+1));}
-  catch(err){toast('could not read that audio file');}};
+$('dFile').onchange=async e=>{const fs=[...(e.target.files||[])].slice(0,16-selPad);e.target.value='';if(!fs.length)return;initAudio();let ok=0;
+  for(let i=0;i<fs.length;i++){const f=fs[i],p=selPad+i;
+    try{const raw=await f.arrayBuffer(),keep=raw.slice(0),buf=await ac.decodeAudioData(raw),name=f.name.replace(/\.[^.]+$/,'').slice(0,14);
+      KIT[p]={name,buf,user:true};idbPut(p,{name,data:keep});ok++;}catch(err){}}
+  drawDrum();if(ok)padHit(selPad,.9);toast(ok?(ok===1?'loaded on pad '+(selPad+1):ok+' samples loaded from pad '+(selPad+1)):'could not read that audio file');};
 $('dReset').onclick=()=>{KIT[selPad]={name:KITN[selPad],buf:null,user:false};idbDel(selPad);if(ac)makeKit();drawDrum();toast('factory sound back on pad '+(selPad+1));};
 
 /* ---------- pistas ---------- */
@@ -1188,14 +1191,18 @@ function noteIn(n,vel,on){
   else if(!st.hold&&noteV[n]){noteV[n].stop();delete noteV[n];}
 }
 const notesOff=()=>{for(const n in noteV){noteV[n].stop();delete noteV[n];}};
-function knobCC(cc,v){let i=ccMap.indexOf(cc);if(i<0){if(ccMap.length>=8)return;ccMap.push(cc);i=ccMap.length-1;try{localStorage.setItem('acordia.cc',JSON.stringify(ccMap))}catch(e){}drawMidiIn();}
-  const id=KNP[i];setP(id,fromN(PDm[id],v));$('o3').textContent=PDm[id].l+' · '+fmt(id,patch[id]);}
-function onMidi(e){const d=e.data,ty=d[0]&0xf0,ch=d[0]&15;
+const CCS={};
+function knobCC(cc,v,raw){const S=CCS[cc]||(CCS[cc]={last:-1,same:0,rel:false});S.same=raw===S.last?S.same+1:0;S.last=raw;if(S.same>=2&&raw!==0&&raw!==127)S.rel=true;
+  let i=ccMap.indexOf(cc);if(i<0){if(ccMap.length>=8||raw===0||raw===127)return;ccMap.push(cc);i=ccMap.length-1;try{localStorage.setItem('acordia.cc',JSON.stringify(ccMap))}catch(e){}drawMidiIn();}
+  const id=KNP[i],D=PDm[id];let n=v;if(S.rel){const dl=raw>=56&&raw<=72?raw-64:(raw<64?raw:raw-128);n=clamp(toN(D,patch[id])+dl/80,0,1);}
+  setP(id,fromN(D,n));$('o3').textContent=D.l+' · '+fmt(id,patch[id]);return D.l;}
+function onMidi(e){const d=e.data,ty=d[0]&0xf0,ch=d[0]&15,mon=$('miMon');
+  if(mon){const nm=ty===0x90?(d[2]?'Note on '+d[1]+' vel '+d[2]:'Note off '+d[1]):ty===0x80?'Note off '+d[1]:ty===0xB0?'CC '+d[1]+' = '+d[2]:ty===0xE0?'Pitch bend':'Msg '+ty.toString(16);mon.textContent='Last: '+nm+' · ch '+(ch+1)+(ty===0x90&&ch===st.padCh-1?' → pad':'');}
   if(ty===0x90&&d[2]>0){if(ch===st.padCh-1)padHit(((d[1]-36)%16+16)%16,d[2]/127);else noteIn(d[1],d[2]/127,true);}
   else if(ty===0x80||ty===0x90){if(ch!==st.padCh-1)noteIn(d[1],0,false);}
   else if(ty===0xB0){if(d[1]===64){st.hold=d[2]>=64;toggleRB($('bHold'),st.hold);$('bHold').querySelector('small').textContent=st.hold?'on':'off';if(!st.hold){release();notesOff();}}
     else if(d[1]===1){if(tone)tone.frequency.setTargetAtTime(200*2**(d[2]/127*6.5),ac.currentTime,.02);}
-    else if(ch!==15)knobCC(d[1],d[2]/127);}
+    else if(ch!==15){const l=knobCC(d[1],d[2]/127,d[2]);if(mon&&l)mon.textContent+=' → '+l+(CCS[d[1]]&&CCS[d[1]].rel?' (relative)':'');}}
 }
 function hookInputs(){if(!midi)return;let n=0;midi.inputs.forEach(inp=>{inp.onmidimessage=onMidi;n++;});drawMidiIn(n);}
 function drawMidiIn(n){const names=midi?[...midi.inputs.values()].map(i=>i.name).join(', '):'';

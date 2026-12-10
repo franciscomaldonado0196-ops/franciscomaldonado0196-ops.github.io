@@ -148,6 +148,7 @@ body.ed .dev{display:none}
 .oled canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.5;pointer-events:none}
 .oled div{position:relative}
 .oled .l1,.oled .l3{font-size:18px;line-height:1;color:var(--oc2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.oled #oBpm{position:absolute;right:12px;bottom:8px;font-size:22px;line-height:1;color:var(--oc)}.oled #oBpm small{font-size:14px;color:var(--oc2)}.oled .l3{padding-right:78px}
 .oled .big{font-size:44px;line-height:.95;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media(min-width:760px){.tb{grid-template-columns:repeat(4,minmax(0,1fr)) minmax(190px,2.2fr) repeat(4,minmax(0,1fr))}.oled{grid-column:auto;order:0;min-height:78px}}
 .rb{border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;color:var(--lab)}
@@ -167,7 +168,7 @@ body.ed .dev{display:none}
     <button class="rb g" id="bMode"><i></i><span>Perform</span><small id="sMode">chord</small></button>
     <button class="rb" id="bEdit"><i></i><span>Edit</span><small>synth</small></button>
     <button class="rb" id="bKey"><i></i><span>Key</span><small id="sKey">C maj</small></button>
-    <div class="oled" id="oled" aria-live="polite"><canvas id="cv"></canvas><div class="l1" id="o1">C MAJOR · CHORD</div><div class="big" id="o2">—</div><div class="l3" id="o3">play a key</div></div>
+    <div class="oled" id="oled" aria-live="polite"><canvas id="cv"></canvas><div class="l1" id="o1">C MAJOR · CHORD</div><div class="big" id="o2">—</div><div class="l3" id="o3">play a key</div><div id="oBpm">100<small> BPM</small></div></div>
     <button class="rb on" id="bBass" style="--glow:#ff4a3a" aria-pressed="true"><i></i><span>Bass</span><small id="sBass">on</small></button>
     <button class="rb" id="bHold" aria-pressed="false"><i></i><span>Hold</span><small>off</small></button>
     <button class="rb g" id="bBpm"><i></i><span>BPM</span><small id="sBpm">100</small></button>
@@ -408,6 +409,7 @@ body.ed .syn{display:flex}
 <div class="dlg" id="pdlg" role="dialog" aria-modal="true" aria-labelledby="pTitle">
   <div class="card">
     <h2 id="pTitle">Perform</h2>
+    <label>Notes</label><div class="seg" data-k="notes"></div><p class="pfN" style="margin:6px 0 10px;opacity:.75;font-size:13px">Poly: el acorde completo. Mono: una sola nota, la tónica de la tecla, ideal para leads y bajos (corta la nota anterior). Fifth: tónica + quinta. Octave: tónica + octava. Mono, Fifth y Octave usan muchas menos voces, así que suenan más estables encima de pistas y batería.</p><label>Mode</label>
     <div class="seg" id="pfMode"></div>
     <div class="pp" data-m="0"><p style="margin-top:10px">All notes at once. Notes shared between chords keep ringing.</p></div>
     <div class="pp" data-m="1"><label>Speed</label><div class="seg" data-k="strumSp"></div><label>Range</label><div class="seg" data-k="strumOct"></div><label>Direction</label><div class="seg" data-k="strumDir"></div></div>
@@ -427,7 +429,7 @@ body.ed .syn{display:flex}
     <label>Diatonic 7ths</label><div class="seg" id="oAuto"><button data-v="1">On</button><button data-v="0">Off</button></div>
     <label>Color</label><div class="seg" id="oSkin"><button data-v="0">Graphite</button><button data-v="1">Orange</button><button data-v="2">Beige</button><button data-v="3">Purple</button></div>
     <label class="chk"><input type="checkbox" id="pfEco"> Eco audio: lighter reverb and fewer voices, for slower phones</label>
-    <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button id="pfReset" class="btn">Reset audio</button><span style="opacity:.6;font-size:12px">Si escuchas un pitido o ruido pegado, toca aquí para reiniciar el audio. · build v18</span></div>
+    <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><button id="pfReset" class="btn">Reset audio</button><span style="opacity:.6;font-size:12px">Si escuchas un pitido o ruido pegado, toca aquí para reiniciar el audio. · build v19</span></div>
     <label class="chk"><input type="checkbox" id="pfLegacy"> Classic audio engine: use only if the new engine gives you trouble</label>
     <label class="chk"><input type="checkbox" id="pfStable"> Stable audio: bigger buffer, fewer clicks, a little more latency</label>
     <div class="row"><button class="dk" id="bMidi" style="flex:1">MIDI · <span id="sMidi">off</span></button><button class="dk bfs" style="flex:1">FULL SCREEN</button></div>
@@ -495,7 +497,7 @@ const MODES=['chord','strum','slop','harp','arp','pattern'],ROM=['I','II','III',
 const TRI={Dim:[3,6],Min:[3,7],Maj:[4,7],Sus:[5,7]},EXT={'6':9,'m7':10,'M7':11,'9':14};
 const BOPT=['off','root','high root','3rd','5th','7th'];
 const BV=()=>st.bassOn?st.bassV:0;
-const st={bassOn:true,key:0,sc:0,snd:0,mode:0,auto7:true,hold:false,mute:false,voic:0,bassV:1,keySel:false,pf:{strumSp:45,strumOct:1,strumDir:0,slop:2,harpOct:2,arpRate:4,arpDir:0,arpOct:1,pat:0,bpm:100}};
+const st={bassOn:true,key:0,sc:0,snd:0,mode:0,auto7:true,hold:false,mute:false,voic:0,bassV:1,keySel:false,pf:{notes:0,strumSp:45,strumOct:1,strumDir:0,slop:2,harpOct:2,arpRate:4,arpDir:0,arpOct:1,pat:0,bpm:100}};
 const $=id=>document.getElementById(id);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
 const MOBILE=matchMedia('(pointer:coarse)').matches;
@@ -783,7 +785,7 @@ function render(V,out,f0,N){
 }
 class DSynth extends AudioWorkletProcessor{
   constructor(){super();this.v=[];this.port.onmessage=e=>{const d=e.data;
-    if(d.c==='on'){this.cap=d.cap||24;const live=this.v.filter(V=>V.st<2);if(live.length>=this.cap){const o=live[0];o.off=0;o.fast=true;}const rel=this.v.filter(V=>V.st===2);if(rel.length>this.cap/2)rel[0].done=true;this.v.push(mk(d));if(this.v.length>this.cap*2)this.v.splice(0,this.v.length-this.cap*2);}
+    if(d.c==='on'){this.cap=d.cap||24;const live=this.v.filter(V=>V.st<2);if(live.length>=this.cap){const o=live[0];o.off=0;o.fast=true;}const rel=this.v.filter(V=>V.st===2&&!V.fast);if(rel.length>this.cap/2){rel[0].fast=true;rel[0].aR=tc(.008);}this.v.push(mk(d));let over=this.v.length-this.cap*2;for(const V of this.v){if(over<=0)break;if(!V.fast){V.off=0;V.fast=true;if(V.st===2)V.aR=tc(.008);over--;}}}
     else if(d.c==='off'){for(const V of this.v)if(V.id===d.id){V.off=Math.round(d.t*SR);V.fast=!!d.fast;}}
     else if(d.c==='panic'){this.v=[];}};}
   process(ins,outs){const o=outs[0][0];if(!o)return true;const N=o.length,f0=currentFrame;
@@ -845,7 +847,7 @@ function nv(m,t,p,vel){const v=voice(m,t,p,vel);mOn(m,ac?Math.max(0,(t||0)-ac.cu
 /* ---------- perform ---------- */
 const PATS=[{n:'Quarters',s:'X...x...X...x...'},{n:'Eighths',s:'X.x.x.x.X.x.x.x.'},{n:'Offbeat',s:'b.x.b.x.b.x.b.x.'},{n:'Charleston',s:'X..x....X..x....'},
  {n:'Dembow',s:'X..x..x.X..x..x.'},{n:'House',s:'b..xb..xb..xb.x.'},{n:'Funk',s:'X..x.x..x.x..x..'},{n:'Ballad',s:'X.....x.x...x...'}];
-const PF={strumSp:{o:['Fast','Medium','Slow'],v:[20,45,90]},strumOct:{o:['1 OCT','2 OCT'],v:[1,2]},strumDir:{o:['Up','Down'],v:[0,1]},
+const PF={notes:{o:['Poly','Mono','Fifth','Octave'],v:[0,1,2,3]},strumSp:{o:['Fast','Medium','Slow'],v:[20,45,90]},strumOct:{o:['1 OCT','2 OCT'],v:[1,2]},strumDir:{o:['Up','Down'],v:[0,1]},
  slop:{o:['Light','Medium','Heavy'],v:[1,2,3]},harpOct:{o:['1 OCT','2 OCT','3 OCT'],v:[1,2,3]},
  arpRate:{o:['1/8','1/8T','1/16'],v:[2,3,4]},arpDir:{o:['Up','Down','U/D','Rnd'],v:[0,1,2,3]},arpOct:{o:['1 OCT','2 OCT','3 OCT'],v:[1,2,3]},
  pat:{o:PATS.map(p=>p.n),v:PATS.map((_,i)=>i)}};
@@ -858,8 +860,9 @@ const trim=()=>{if(active.length>48){const n=active.length;active=active.filter(
 function press(r){
   initAudio();
   const info=chordFor(r);let pcs=info.pcs;if(BV()&&pcs.length>=5)pcs=pcs.slice(1);
-  const notes=voiceLead(pcs,prevV,61+st.voic*3.5+(r>=12?7:0));prevV=notes;
-  const bass=BV()?bassNote(info,BV()):null;cur={...info,notes,bass};
+  let notes,bass;const NM=st.pf.notes||0;
+  if(NM){const c=67+st.voic*3.5+(r>=12?12:0);let m=info.root%12;while(m<c-6)m+=12;notes=NM===1?[m]:NM===2?[m,m+7]:[m,m+12];bass=null;}
+  else{notes=voiceLead(pcs,prevV,61+st.voic*3.5+(r>=12?7:0));prevV=notes;bass=BV()?bassNote(info,BV()):null;}cur={...info,notes,bass};
   document.querySelectorAll('.wk.on,.bk.on').forEach(p=>p.classList.remove('on'));
   held=r;const t=ac.currentTime,P=st.pf,M=st.mode;
   const B=()=>{if(bass!=null)active.push({m:bass,b:1,v:nv(bass,t,BASS)});};
@@ -907,7 +910,7 @@ document.querySelectorAll('.ap').forEach(el=>{const d=+el.dataset.d;
 
 function refresh(){
   const sc=SCALES[st.sc],pn=allP()[st.snd].n+(dirty?'*':'');
-  $('sKey').textContent=nn(st.key)+' '+sc.n.slice(0,3);$('sBpm').textContent=st.pf.bpm;$('sSnd').textContent=pn;
+  $('sKey').textContent=nn(st.key)+' '+sc.n.slice(0,3);$('sBpm').textContent=st.pf.bpm;$('oBpm').firstChild.nodeValue=st.pf.bpm;$('sSnd').textContent=pn;
   $('sMode').textContent=MODES[st.mode];
   $('bKey').classList.toggle('on',st.keySel);$('pi').classList.toggle('sel',st.keySel);
   $('rib').classList.toggle('harp',st.mode===3);$('ribT').textContent=st.mode===3?'harp: slide here':'slide to strum';
@@ -997,7 +1000,7 @@ $('pfMode').style.display='grid';$('pfMode').style.gridTemplateColumns='repeat(3
 document.querySelectorAll('#pdlg .seg[data-k]').forEach(sg=>{const k=sg.dataset.k,c=PF[k];
   sg.innerHTML=c.o.map((o,i)=>`<button data-i="${i}">${o}</button>`).join('');
   if(k==='pat'){sg.style.display='grid';sg.style.gridTemplateColumns='repeat(2,minmax(0,1fr))';}
-  sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pf[k]=c.v[+b.dataset.i];drawPf();if(held!=null&&st.mode>0)press(held);});});
+  sg.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;st.pf[k]=c.v[+b.dataset.i];if(k==='notes'){release();toast('notes: '+c.o[+b.dataset.i]);}drawPf();if(k!=='notes'&&held!=null&&st.mode>0)press(held);});});
 function drawPf(){
   document.querySelectorAll('#pfMode button').forEach(b=>b.classList.toggle('on',+b.dataset.i===st.mode));
   document.querySelectorAll('#pdlg .seg[data-k]').forEach(sg=>{const c=PF[sg.dataset.k];sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',c.v[+b.dataset.i]===st.pf[sg.dataset.k]));});
@@ -1015,7 +1018,7 @@ $('pfStable').checked=st.stable;
 const reAudio=()=>{tStop();release();VOX.length=0;G.length=0;WK=null;if(ac){const old=ac;ac=null;analyser=null;buf=null;old.close().catch(()=>{});}initAudio();};
 $('pfStable').onchange=e=>{st.stable=e.target.checked;try{localStorage.setItem('acordia.stable',st.stable?'1':'0')}catch(_){}reAudio();toast(st.stable?'stable audio on':'stable audio off');};
 $('pfLegacy').checked=st.legacy;$('pfLegacy').onchange=e=>{st.legacy=e.target.checked;try{localStorage.setItem('dischord.legacy',st.legacy?'1':'0')}catch(_){}reAudio();toast(st.legacy?'classic engine on':'new engine on');};
-$('pfReset').onclick=()=>{reAudio();toast('audio reset · v18');};$('pfEco').checked=st.eco;$('pfEco').onchange=e=>{st.eco=e.target.checked;document.body.classList.toggle('eco',st.eco);try{localStorage.setItem('acordia.eco',st.eco?'1':'0')}catch(_){}reAudio();toast(st.eco?'eco audio on':'eco audio off');};
+$('pfReset').onclick=()=>{reAudio();toast('audio reset · v19');};$('pfEco').checked=st.eco;$('pfEco').onchange=e=>{st.eco=e.target.checked;document.body.classList.toggle('eco',st.eco);try{localStorage.setItem('acordia.eco',st.eco?'1':'0')}catch(_){}reAudio();toast(st.eco?'eco audio on':'eco audio off');};
 pdlg.addEventListener('click',e=>{if(e.target===pdlg)pdlg.classList.remove('open');});
 addEventListener('keydown',e=>{if(e.key==='Escape')pdlg.classList.remove('open');});
 
